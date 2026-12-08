@@ -1,127 +1,105 @@
 # Screen fields
 
-Status: proposed screen contents for review. See the [requirements](../README.md) and [solution architecture](SOLUTION_ARCHITECTURE.md). A **task** is the saved goal and its tree. A child task is a subtask; both use the same task fields. The labels below describe product behavior, not final layout, routes, or database columns.
+Status: proposed controls for the [local-file architecture](SOLUTION_ARCHITECTURE.md). An action is the goal or a descendant in its tree. The current document exists in browser memory until the user downloads JSON; importing that file restores it. None of these screens requires an account.
 
-Every task view should show the task title, current status, and a path back to its parent and root. Task changes should show when they were saved and whether an action failed. A generated suggestion is not saved until the user accepts it.
+Every working view should show the current root goal, selected action path, document change state, and a visible **Download JSON** control. A change is retained across sessions only when the user exports and keeps the file. The app warns before discarding unexported changes.
 
-## 1. Sign in
-
-| Field or control | Purpose |
-| --- | --- |
-| Sign-in method and its required credentials | Start an account session. The exact method and fields depend on the authentication library chosen. |
-| Sign-in error | Explain an invalid or expired sign-in attempt without exposing credentials. |
-| Session state and sign out | Show which account is active and end its session. |
-
-## 2. Tasks home
+## 1. Start or import
 
 | Field or control | Purpose |
 | --- | --- |
-| Search and status filter | Find a saved root task by title or status. |
-| Root task title and goal summary | Identify the outcome and open the task. |
-| Progress | Show completed and total required descendants, plus unresolved branches. |
-| Blocker and decision counts | Show where attention is needed before opening the task. |
-| Next ready task and last visited branch | Resume execution or return to the point of authoring. |
-| Created and last updated time | Distinguish current work from older tasks. |
-| New task action | Open Task authoring with a new root task. |
+| Goal and context | Start a new in-memory action document. |
+| Import JSON file | Read a local file in the browser, validate its format and version, and preview what will be opened. The file is not sent to the app server. |
+| Replace-current-document confirmation | Prevent an import or new goal from silently discarding unexported work. |
+| Import error | Explain invalid, unsupported, or damaged JSON while leaving the current document intact. |
+| Storage notice | State that the app has no account or server save and that the user must download JSON to resume later. |
 
-## 3. Task authoring
+## 2. Action authoring
 
 | Field or control | Purpose |
 | --- | --- |
-| Root goal, title, and context | State the outcome, constraints, and background for decomposition. |
-| Selected task path and tree | Choose the branch to edit while keeping ancestors and siblings visible. |
-| Task title, description, outcome, and completion check | Define what a child task means and how to know it is done. |
-| Parent, order, and child tasks | Add, move, reorder, or remove tasks at any depth. Removing a task with saved work needs review. |
-| Prerequisite tasks and dependency type | Record required ordering, including dependencies across branches; flag cycles and uncertainty. |
-| Decision question, options, owner, and affected tasks | Capture choices that can change the branch. |
-| Fork condition and path rule | State when an alternative path applies and whether paths are exclusive or all required. |
-| Error point, validation check, recovery action, and stop condition | Capture expected failure and what to do if it occurs. |
-| Expansion state and gap list | Show which tasks still need subtask detail or missing information. |
-| Generate subtasks action and proposal review | Request a proposal for the selected branch; inspect assumptions, decisions, errors, and dependencies before accepting selected changes. |
-| Save state and validation errors | Show what was saved and why a proposed edit cannot be saved. |
+| Root goal, title, and context | Keep the requested outcome and constraints visible during decomposition. |
+| Selected action path and tree | Edit a branch while seeing ancestors and siblings. |
+| Action text, description, result, and completion check | Define what the action means and how its work is recognized. |
+| Grain and expansion state | Distinguish coarse-grained actions from fine-grained actions and show where further expansion is needed. |
+| Parent, order, and child actions | Add, move, reorder, or remove actions at any depth; review removal of completed work. |
+| Prerequisites and dependency uncertainty | Record order across branches and flag cycles or unresolved links. |
+| Decision question, choices, owner, and affected actions | Capture user choices that select conditional paths. |
+| Error point, validation check, recovery, and stop condition | Record expected failures and what allows progress to resume. |
+| Correct action text and simulate | Preview a proposed text correction, affected subtree, and readiness changes without changing the current document. Compare and then apply or discard. |
+| Generate subactions and review | Request a transient proposal using the current-session API key; accept selected changes into memory only after review. |
+| Download JSON | Export the complete current document, excluding the API key. |
 
-## 4. Task workspace
-
-| Field or control | Purpose |
-| --- | --- |
-| Root goal and task breadcrumb | Keep the current branch connected to the goal. |
-| Expandable task tree and current selection | Navigate parents, children, and unfinished siblings. |
-| Status and completion progress per task | See what is done, active, blocked, or not yet expanded. |
-| Ready tasks and waiting reasons | Move to available work without searching the tree. |
-| Last visited task | Return to the same branch after leaving. |
-| Open detail, authoring, execution, or agent actions | Continue the same saved task in the appropriate view. |
-
-## 5. Task detail
+## 3. Action workspace
 
 | Field or control | Purpose |
 | --- | --- |
-| Task title, path, description, outcome, and completion check | Explain the selected task and its place in the tree. |
-| Status and status history | Record unexpanded, ready, in progress, blocked, done, or no longer applicable, with changes visible. |
-| Prerequisites and dependent tasks | Explain why the task can or cannot start and what it unlocks. |
-| Child task summary | Prevent a parent being marked done while required children remain unfinished. |
-| Result or evidence note | Record what happened when executing the task. |
-| Blocker, error, recovery, and stop reason | Make failed or paused work actionable. |
-| Start, pause, resume, and complete actions | Record timestamps for elapsed and, when supported, active time. |
-| Edit in authoring action | Change structure or deepen the task when needed. |
+| Root goal and breadcrumb | Keep the selected branch connected to the outcome. |
+| Expandable tree and current selection | Navigate parents, children, and unfinished siblings. |
+| Status and completion progress | See what is done, blocked, not applicable, or still unexpanded. |
+| Ready actions and waiting reasons | Move to available work without searching the tree. |
+| Last-visited action | Resume the branch recorded in the imported JSON. |
+| Document change indicator | Show whether the current changes have been included in a downloaded file. |
 
-## 6. Execution view
+## 4. Action detail
 
 | Field or control | Purpose |
 | --- | --- |
-| Root task selector and scope | Choose the full task or a branch to inspect. |
-| Ready now list | Show executable tasks whose prerequisites are met. |
-| Parallel groups | Show tasks that may run at the same time, with the basis for that conclusion. |
-| Required sequence and prerequisite links | Show the order that dependency edges impose. |
-| Waiting task and reason | Identify unfinished prerequisites, decisions, blockers, or unknown dependencies. |
-| Conflict or cycle alert | Prevent an invalid dependency graph from being treated as executable. |
-| Open task or assign to agent action | Move from a calculated item to work on the same saved task. |
+| Action text, path, grain, status, and history | Explain the selected action and its changes. |
+| Prerequisites and dependents | Show what prevents work and what completion unlocks. |
+| Required children and conditional applicability | Prevent a parent from completing while required children remain unfinished. |
+| Result, check, and evidence note | Record what happened and why the action is done. |
+| Error, blocker, recovery, and stop reason | Make paused work actionable. |
+| Start, pause, resume, and complete | Record timing events in the current document for later export. |
 
-## 7. Decisions, errors, and blockers
-
-| Field or control | Purpose |
-| --- | --- |
-| Root task, affected task, and item type | Locate each decision, error, blocker, or stop condition. |
-| Question or problem description | State what needs resolution. |
-| Owner and status | Show who must act and whether it is open or resolved. |
-| Decision options and selected answer | Capture the user's choice and its effect on conditional paths. |
-| Failed check, observed error, and recovery action | Record what happened and how work can resume. |
-| Unblock condition and affected tasks | Show what a resolution will enable. |
-| Answer, resolve, reopen, and open task actions | Apply a resolution and recalculate ready work. |
-
-## 8. Analytics dashboard
+## 5. Execution view
 
 | Field or control | Purpose |
 | --- | --- |
-| Date range | Select the period used for each measure. |
-| Completed root task count | Count distinct root tasks completed in the period. |
-| Completed subtask count | Show completed child tasks separately from root tasks. |
-| Deepest tree depth, task, and branch link | Show the deepest descendant level among tasks created in the period; root depth is zero. |
-| Elapsed execution time | Show first recorded start to completion for tasks completed in the period. |
-| Measured active time and data availability | Show summed work sessions or explicit entries only when recorded; otherwise show unavailable. |
-| Drill-down task list | Inspect the tasks and timestamps behind a measure. |
+| Scope | Choose the full current document or one branch. |
+| Ready-now list and parallel groups | Show fine-grained actions whose prerequisites are met and which may run together. |
+| Required sequence and prerequisite links | Explain dependency order. |
+| Waiting reason and conflict alert | Show unfinished prerequisites, decisions, blockers, errors, or dependency cycles. |
 
-## 9. Configuration
+## 6. Decisions, errors, and blockers
 
 | Field or control | Purpose |
 | --- | --- |
-| OpenAI API key entry | Accept a key for the signed-in user without saving it in browser storage. |
-| Configured state and last validation result | Show whether generation can be attempted, without showing the stored key. |
-| Replace and remove key actions | Let the user rotate or revoke the app's access to their key. |
-| Credential or usage error | Explain a missing, rejected, or unavailable API connection without revealing the key. |
+| Affected action and item type | Locate each decision, error, blocker, or stop condition. |
+| Question or problem, owner, and status | Show what needs resolution and by whom. |
+| Decision options and selected answer | Choose the applicable conditional path. |
+| Failed check, observed error, and recovery | Record what happened and how it was resolved. |
+| Unblock condition and affected actions | Show what a resolution will make ready. |
 
-The server stores each user's key encrypted separately from task content. The screen never displays the saved value. Account sign-in and the model API key are separate credentials.
-
-## 10. Agent
+## 7. Analytics dashboard
 
 | Field or control | Purpose |
 | --- | --- |
-| Root task and optional branch scope | Tell the agent which saved task it may work on. |
-| Instruction input and conversation history | Ask the agent to perform task functions and keep the discussion attached to that task. |
-| Available action summary | Show the task functions the agent can invoke, such as create, expand, inspect, update status, answer a decision, resolve a blocker, or retrieve analytics. |
-| Proposed actions and affected task links | Show intended changes and their targets before review when required. |
-| Approve, revise, or reject controls | Let the user decide on generated structure, destructive edits, and unresolved decisions. |
-| Agent question and answer | Pause at a choice that requires user judgment and record the answer. |
-| Action status, result, error, and timestamps | Show what ran, what was saved, what failed, and when. |
-| Stop current run | Halt further actions while retaining completed actions and their history. |
+| Current-document scope and date range | Make clear that measures come from the open/imported JSON, not an account-wide database. |
+| Completed root and subaction counts | Separate goal completion from descendant completion. |
+| Deepest branch | Show its depth and a link into the current tree. |
+| Elapsed and measured active time | Use recorded events; show unavailable when active-time data is missing. |
+| Underlying actions and timestamps | Let the user inspect each measure. |
 
-The agent uses the same server-side task functions, access checks, and validations as the other screens and the CLI or MCP interface. It can request generation through the server without seeing the configured API key. It may guide the user to Sign in or Configuration, but cannot read the stored key or complete account sign-in for the user. Its history links each change to the affected task so the user can inspect or continue the work directly.
+## 8. Configuration
+
+| Field or control | Purpose |
+| --- | --- |
+| OpenAI API key entry | Accept a key for this session only; never save it in the JSON document or browser storage. |
+| Configured state and validation error | Show whether generation can be attempted without displaying the key. |
+| Replace and clear key | Change or discard the in-memory key. A new session requires re-entry. |
+
+The key is sent only with an explicit generation request through the transient server route. The route does not retain or log it, the prompt, or the response. The browser never exports the key.
+
+## 9. Agent
+
+| Field or control | Purpose |
+| --- | --- |
+| Root and optional branch scope | Keep the agent focused on the open document. |
+| Instruction and document history | Record the conversation and resulting actions in exportable local data. |
+| Proposed actions and affected IDs | Let the user review edits before applying them. |
+| Approve, revise, reject, and answer controls | Resolve user decisions and review generated or destructive changes. |
+| Result, error, and timestamps | Show what changed or failed and include the history in the next JSON download. |
+| Stop current run | Halt further operations while preserving already accepted changes in memory. |
+
+The first external agent interface is a local CLI that reads and writes the same JSON format. The browser Agent screen operates on the currently open document. Moving changes between browser and CLI requires an explicit download and import; there is no hidden server synchronization.

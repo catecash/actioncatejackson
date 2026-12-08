@@ -2,6 +2,8 @@
 
 This document supplies a concrete example for [set acceptance criteria](https://github.com/catecash/actioncatejackson/issues/1). It describes expected product behavior; it is not an implementation or a claim that generated actions are always exhaustive. The examples correspond to sub-issues [1.1–1.8](https://github.com/catecash/actioncatejackson/issues/1).
 
+Under the [local-file architecture](SOLUTION_ARCHITECTURE.md), “save” during a session means changing the in-memory document. Durable progress requires downloading JSON; “reopen” means importing that file. No app account or server-side document store exists.
+
 ## 1.1–1.2 Sample goal and action tree
 
 **Goal:** Publish a usable public documentation site for Action Relationship Management (ARM). The site must contain an overview and a macOS quickstart, pass link and accessibility checks, and have a working public URL. The sample starts with no content, site, or hosting configuration. A person with repository access can do the writing and site work; the user must choose the hosting route.
@@ -90,7 +92,7 @@ An action can move from ready to blocked or back when facts change. A correction
 
 | Scenario | Input or event | Expected observable result |
 | --- | --- | --- |
-| AC-01 Tree depth and navigation | Save A0 and its sample descendants; reopen A1.1.2. | Stable IDs and parent paths remain intact through depth 3. The user sees A0 → A1 → A1.1 → A1.1.2 and can return to unfinished siblings without screenshots. |
+| AC-01 Tree depth and navigation | Create A0 and its sample descendants, download JSON, then import it and reopen A1.1.2. | Stable IDs and parent paths remain intact through depth 3. The user sees A0 → A1 → A1.1 → A1.1.2 and can return to unfinished siblings without screenshots. |
 | AC-02 Dependencies | Save the prerequisite edges, then complete A1.1.1, A1.1.2, and A1.2 in turn. | The ready list initially includes A1.1.1, A1.1.2, and A2.1.1. A1.2 appears only after both documents complete; A2.1.2 appears only after A1.2 and A2.1.1 complete. Waiting reasons name unmet prerequisites. |
 | AC-03 Parallel work | Leave A1.1.1, A1.1.2, and A2.1.1 unfinished with no edges between them. | The execution view groups them as concurrently available and does not invent a sequence. |
 | AC-04 Decision and fork | Leave D1 unanswered, then choose GitHub Pages. | Host actions wait while D1 is open. After the answer, A2.2.2 is the required path and A2.2.3 is not applicable; the latter does not block A2.2 or A0 completion. |
@@ -98,5 +100,7 @@ An action can move from ready to blocked or back when facts change. A correction
 | AC-06 Correction apply | Propose the same text and apply it with both reviewed children. | A new revision preserves A1.1.2's identity, adds the accepted children, re-evaluates A1.2, and leaves unrelated branches unchanged. Applying only the text marks A1.1.2 as needing expansion. |
 | AC-07 Error and blocker | Record E1's 404 and B1's missing permission, then resolve each with its stated evidence. | Affected actions show the error or blocker and waiting reason; independent actions remain ready. Release stays unavailable until the link check passes and hosting access is verified. Resolution remains in history and triggers a ready-set recalculation. |
 | AC-08 Grain and completion | Mark A1.1.1 done while A1.1.2 is unfinished; later complete all required children and A3.3. | A1 remains coarse-grained and unfinished while a required child is unfinished. Fine-grained actions can be ready independently. Required parents roll up to complete only after applicable children and checks are complete; unselected hosting work is excluded. |
+| AC-09 Local round trip | Download the current document as JSON, close the session, and import it in a new session. Also try an invalid or unsupported file. | The valid file restores the tree, IDs, decisions, statuses, history, and last-visited branch. An invalid file leaves the current document unchanged. No file content is uploaded to the app server, and unexported changes trigger a warning. |
+| AC-10 Transient API key and generation | Enter an OpenAI API key, request generation, download JSON, and start a new session. | The key is available only for the current session and explicit request; it is absent from the JSON file, browser storage, server storage, and logs. The new session requires a key again. A missing or rejected key leaves the document unchanged and shows an error. |
 
 These scenarios define expected behavior for later executable tests. They do not assert that the application or tests have been implemented.

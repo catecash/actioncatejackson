@@ -1,92 +1,78 @@
 # Solution architecture
 
-Status: initial architecture decision. See the [requirements](../README.md) for the problem and required behavior.
+Status: design decisions for the first version. See the [requirements](../README.md) and [acceptance criteria](ACCEPTANCE_CRITERIA.md).
 
-**Product language:** A task is the single saved item that contains a goal, its step tree, decisions, dependencies, and progress. Steps and substeps are parts of a task.
+**Product language:** ARM means Action Relationship Management. A root action holds a goal and a tree of subactions. Actions can be coarse-grained or fine-grained; the latter cannot usefully be broken down further.
 
-## Decision
+## Decisions
 
-Build `utility-step-manager` as a single TypeScript application using React and Next.js on Node.js. Use Next.js client components for the interactive step tree and server-side code for authenticated data access, task mutations, and future generation requests. Do not add a Django or Python service to this project.
+Build `actioncatejackson` as one TypeScript application using React and Next.js on Node.js. Keep the interactive action document in browser memory. Use a transient Next.js server route only to relay a user-requested generation call to OpenAI. There is **no application account, login, authentication library, database, server-side action store, or server-side user API-key store**. The user supplies an OpenAI API key and goal, downloads a JSON document to keep progress, and imports that file to continue.
 
-This choice keeps one application language and one application runtime while retaining a responsive interface and server-side ownership of saved tasks. React and Node are parts of the same Next.js application, not two separately deployed application services.
+This avoids database and account infrastructure costs and avoids retaining goals, prompts, and action history on the app server. It does not remove the need to send relevant content to OpenAI when the user requests generation. The app must not log or persist those requests or responses. A ChatGPT subscription is not an app login; generation uses the user's separately supplied API key.
 
-## Main parts
+The first external agent interface is a **local CLI**. It reads and writes the same versioned JSON format as the browser and shares action-graph validation code. An MCP adapter may be added later, but neither interface requires an app account or server-held document.
+
+## Data flow
 
 ```mermaid
 flowchart LR
-    User[User browser] --> UI[React task interface]
-    UI --> Server[Next.js server]
-    Agent[Codex agent] --> Adapter[CLI or MCP interface]
-    Adapter --> Server
-    Server --> Auth[Authentication and authorization]
-    Server --> Task[Task and dependency logic]
-    Auth --> DB[(Persistent database)]
-    Task --> DB
-    Server --> AI[OpenAI API for requested generation]
+    User[User] --> Browser[React document in browser memory]
+    File[(Local JSON file)] -->|import in browser| Browser
+    Browser -->|download JSON| File
+    Agent[Local agent] --> CLI[Local CLI]
+    CLI <--> File
+    Browser -->|key and selected context for one request| Route[Transient Next.js route]
+    Route -->|generation request| AI[OpenAI API]
+    AI -->|proposal| Route
+    Route -->|proposal, never key| Browser
 ```
 
-- **Task interface:** Show the goal tree, current branch, unresolved questions, progress, dependency order, and steps ready now. Interaction may be client-side, but saved state comes from the server.
-- **Agent interface:** Expose authorized task reads and progress updates through a CLI or MCP interface. It uses the same saved tasks, domain rules, and authorization checks as the browser interface. The protocol and command or tool shape remain open design choices.
-- **Task domain logic:** Keep tree operations, parent completion, dependency validation, ready-step calculation, and parallel-step calculation in plain TypeScript modules. A tree records decomposition; dependency edges can connect steps across branches. Reject dependency cycles and show uncertain dependencies for review.
-- **Server boundary:** Authenticate each request and check ownership or granted access to the task before reading or changing it. Do not trust a step ID supplied by the browser as proof of access.
-- **Generation boundary:** The server uses the requesting user's configured OpenAI API key to propose steps or substeps for the selected task branch. The browser and agent interface receive the proposal, never the key. The user reviews the proposed structure before it is saved.
+- **Current document:** The browser holds the goal, action tree, dependencies, decisions, progress, revision history, and view position in memory. No localStorage, IndexedDB, cookie, or server database silently becomes a second copy.
+- **Export:** Download a versioned JSON file containing the document and its history. The file excludes the API key. Show the filename and export time; warn when changes have not been exported before closing, replacing, or reloading the document.
+- **Import:** Read the selected JSON file in the browser, validate its format and version, show a summary before replacing the current document, and never upload that file to the app server. Preserve stable action IDs and the saved last-visited branch. Invalid or unsupported files leave the current document intact.
+- **CLI:** Read a user-provided JSON path, validate it with the shared domain rules, perform requested local action operations, and write an updated JSON file safely. The CLI does not call an app account or database. When it uses generation, the key comes from the agent's local environment for that invocation and is never written to JSON.
+- **Generation:** The user explicitly enters an OpenAI API key for the current session. The browser sends the key and only the relevant goal/branch context through a server route for an immediate API call. The route holds them only during the request, returns a proposal, and does not retain the key, prompt, response, or document. The user reviews the proposal before it changes the in-memory document. Missing or rejected credentials leave the document unchanged.
+- **Operational logging:** Do not log request bodies, keys, prompts, response content, or imported/exported documents in the app, reverse proxy, traces, analytics, or error reports. Avoid background queues or request replay that would retain them. Log only non-content operational data needed to run the service.
+- **Key exposure:** The user enters a key in the browser for a session, so client code can access it until cleared or the session ends. Do not embed a shared key in shipped code, add third-party scripts to the key-entry page, or persist the user key. Route API calls through the transient backend; the key never appears in a URL. See [OpenAI's API key safety guidance](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety).
+
+The browser and CLI use the same plain TypeScript domain modules for tree operations, dependency cycles, ready-action calculation, conditional paths, correction previews, and JSON validation. The browser document and an exported file are two versions of the same user-controlled work; external edits become visible only after an explicit import.
 
 ## Proposed screens
 
-These are the user-facing places needed to cover the current requirements. They are a screen map, not a final layout or route specification. The proposed inputs, displayed fields, and actions are in [screen fields](SCREEN_FIELDS.md). Task authoring is where the task is created and its structure revised; the task workspace is where the user navigates and completes that same task. Task detail and decision views could open within the workspace rather than navigate to separate pages.
+These are user-facing places, not final routes or layouts. See [screen fields](SCREEN_FIELDS.md) for proposed controls.
 
-| Screen | What the user can do | Requirements |
+| Screen | Main purpose | Requirements |
 | --- | --- | --- |
-| Sign in | Enter or restore an account session before opening private tasks. | R4, R13 |
-| Tasks home | See saved goals, progress, blockers, and the last visited branch; resume a task or open task authoring to start one. | R1, R3, R4, R5 |
-| Task authoring | State or revise the goal and context; add, expand, reorder, and review steps and substeps; request generated steps or deeper substeps for a selected branch; define dependencies, decisions, and conditional branches; see gaps before saving. Reopen authoring when new facts change the task. | R1, R2, R6, R7, R9, R10, R12, R15 |
-| Task workspace | Navigate the full tree with a visible path to the current step, see unfinished siblings, track progress, and return to the next branch after finishing one. Open authoring to revise the task structure. | R2, R3, R5, R8, R12 |
-| Task detail | Inspect the selected task or subtask's outcome, completion check, prerequisites, results, and blockers. Mark it done or blocked, or open authoring for deeper decomposition. | R2, R5, R6, R7, R11, R12 |
-| Execution view | See steps ready now, required sequence, parallel groups, and the reasons steps are waiting. Recalculate when progress or dependencies change. | R7, R8 |
-| Decisions, errors, and blockers | Answer pending questions, choose conditional paths, inspect failed checks and errors, record recovery or stopping actions, and see which tasks each answer or fix unblocks. | R9, R10, R11 |
-| Analytics dashboard | See completed task counts, the deepest task tree, and execution times for a selected period; open the tasks behind each measure. | R4, R5, R14 |
-| Configuration | Add, replace, or remove the user's OpenAI API key; see whether generation is configured and any credential error without displaying the saved key. | R15 |
-| Agent | Instruct an authorized agent to create, inspect, expand, or update tasks through the same validated functions as the other screens; review proposed changes, answer questions, and inspect action history. | R13, R15, R16 |
+| Start or import | Enter a goal and start a new in-memory document, or import a local JSON file. Show that progress is retained only after download. | R1, R4, R17 |
+| Action authoring | Expand and revise the tree, dependencies, decisions, conditional paths, errors, and blockers; review generated proposals and corrected action text. | R2, R6, R7, R9–R12, R15 |
+| Action workspace | Navigate the current tree, ancestors, siblings, and unfinished branches; resume the imported last-visited branch. | R3–R5, R8 |
+| Action detail | Inspect status, prerequisites, results, blockers, and history; mark work complete or return to authoring. | R2, R5–R8, R11–R12 |
+| Execution view | Show ready actions, required sequence, parallel groups, and reasons for waiting. | R7–R8 |
+| Decisions, errors, and blockers | Answer questions, select paths, inspect errors, and record recovery or stop conditions. | R9–R11 |
+| Analytics dashboard | Calculate completion counts, depth, and timing from the currently open document only. | R14 |
+| Configuration | Enter or clear the current-session OpenAI API key and inspect generation errors without displaying the key. | R15 |
+| Agent | Instruct an agent against the current document, review proposed changes, and keep its action history in the exportable document. | R13, R16 |
 
-The agent CLI or MCP interface operates on the same tasks but is not a browser screen. The Agent screen is the user's in-app conversation and activity view for invoking these same task functions. Both interfaces must call the same server-side authorization and validation rules rather than create a second source of truth.
+Export and import controls must remain reachable from the working views. There is no sign-in screen or server-saved list of user documents. The start screen may show a file picker, but it cannot list documents from a server.
 
-### Generated task structure
+## Status and analytics
 
-Generation is an explicit action in task authoring. The server sends the selected task context and relevant ancestor steps to the OpenAI API using that user's configured key, then returns a proposed structure for review. A proposal must identify assumptions, unanswered decisions, possible errors, and uncertain dependencies where applicable. Saving it is a separate action so generated steps do not silently alter the task. Missing, invalid, or rejected credentials leave the existing task unchanged and produce a clear error.
+Actions can be unexpanded, ready, in progress, blocked, done, or not applicable. A coarse-grained parent is complete only when its required applicable children are complete. Dependency edges can connect branches; reject cycles and show uncertain edges for review. A corrected action text can be simulated and compared without changing the current document; applying it records a revision and recalculates affected branches.
 
-### Analytics measures
+Analytics use only the open/imported document. Count completed root actions and subactions separately, show the deepest branch with root depth zero, and calculate elapsed time from recorded start and completion events. Show active time only when recorded work sessions or explicit entries support it. Do not imply account-wide or cross-file totals without multiple imported files and an explicit aggregation design.
 
-- **Completed tasks:** Count distinct top-level tasks marked done in the selected period. Show completed subtasks separately so a deeply decomposed task does not inflate the headline count.
-- **Deepest tree:** Show the greatest descendant depth among tasks created in the selected period, counting the top-level task as depth zero, and link to the task and deepest branch.
-- **Execution time:** For tasks completed in the selected period, show elapsed time from the first recorded start to completion. Show active work time only when start, pause, and resume events or explicit time entries support it. Label missing timing data as unavailable. Keep the underlying timestamps so the metric can be checked.
+## Deployment and data handling
 
-## Authentication
+Package the Next.js application as a container. Do not provision a database, persistent server volume, account service, or server-held OpenAI credential. The server route must handle generation requests in memory, disable content logging, and avoid writing temporary files. Uploaded JSON is read by the browser and is not sent to the route. Exported JSON is created in the browser and downloaded locally. The user must re-enter the API key in a new session; the key is never included in an export.
 
-Use a maintained authentication library compatible with Next.js. It must support account sign-in, sign-out, secure server-managed sessions, and authorization checks on every task read and mutation. Store session state in the database when the selected library supports it. Keep session cookies HTTP-only, secure in production, and scoped appropriately. The exact library and sign-in methods are open design choices; do not implement password storage or session cryptography from scratch.
+## Remaining design work
 
-The first authorization rule is simple: a user can access only their own tasks. Sharing and collaboration, if needed later, require an explicit access model rather than relying on obscured URLs.
-
-## Persistence
-
-Store tasks and progress on the server so they survive browser restarts and devices. Start with SQLite for the first single-instance version, using a persistent data volume. Define a migration path to PostgreSQL if hosted usage or concurrent writes outgrow that setup. The database is the source of truth; browser storage may remember view preferences, but must not be the only copy of a task.
-
-The data model should cover at least a task and owner, steps with parent relationships and stable IDs, dependency edges, decisions and branches, step status, and enough change history to preserve completed work when a task is revised. Record completion and timing events needed for the analytics measures. Store each user's configured API credential separately from task content, protected with encryption at rest and accessible only to server-side generation code for that user. Choose the exact schema and TypeScript database tooling in the design pass.
-
-## Deployment and secrets
-
-Package the Next.js application as a container. Mount database storage as a persistent volume. Keep server-held secrets, including the credential-encryption key, session secrets, and database credentials, outside the image and build context, mounted as read-only secret files at runtime. User-supplied OpenAI API keys must be encrypted before database persistence, never returned to the browser after submission, and excluded from logs, task exports, and agent responses. Use environment variables only for nonsecret settings. No Python runtime or host-installed application service is required.
-
-## Open design decisions
-
-- Authentication library and supported sign-in methods.
-- Database schema, migrations, and TypeScript database access library.
-- Generation prompts, model selection, usage limits, and how proposed steps and dependencies are reviewed.
-- Whether the first agent interface is a CLI or MCP server, and how agents authenticate.
-- Whether long-running generation needs a separate Node worker later. It is not part of the first architecture.
-- Acceptance tests for saving, resuming, completion, dependency order, and authorization.
+- Define the versioned JSON schema, migration policy for older files, and safe-write behavior for the CLI.
+- Define the exact local CLI commands and how an agent receives the path and API key for a single invocation.
+- Define generation prompts, model selection, usage limits, and proposal review.
+- Add executable tests for import/export round trips, key exclusion, no server retention, dependency order, decisions, correction preview, and error recovery.
 
 ## References
 
 - [Next.js App Router](https://nextjs.org/docs/app)
-- [Next.js authentication guidance](https://nextjs.org/docs/app/guides/authentication)
 - [Next.js backend guidance](https://nextjs.org/docs/app/guides/backend-for-frontend)
