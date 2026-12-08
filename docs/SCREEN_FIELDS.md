@@ -8,7 +8,9 @@ Every working view should show the current root goal, selected action path, docu
 
 | Field or control | Purpose |
 | --- | --- |
-| Goal and context | Start a new in-memory action document. |
+| Goal and context | Start a new in-memory action document without calling ChatGPT. |
+| Optional numbered trunk list and preview | Parse user-provided trunk actions before starting the goal; create them with the root in one step without calling ChatGPT. Ignore prose around the list and require a valid numbered list if text was entered. |
+| Create goal without ChatGPT | Create the goal alone or with pasted actions. Generation stays optional and starts only when the user requests a proposal for a branch. |
 | Import JSON file | Read a local file in the browser, validate its format and version, and preview what will be opened. The file is not sent to the app server. |
 | Replace-current-document confirmation | Prevent an import or new goal from silently discarding unexported work. |
 | Import error | Explain invalid, unsupported, or damaged JSON while leaving the current document intact. |
@@ -20,7 +22,7 @@ Every working view should show the current root goal, selected action path, docu
 | --- | --- |
 | Root goal, title, and context | Keep the requested outcome and constraints visible during decomposition. |
 | Selected action path and tree | Edit a branch while seeing ancestors and siblings. |
-| Action text, description, result, and completion check | Define what the action means and how its work is recognized. |
+| Action text, context, description, result, and completion check | Define what the action means, pass relevant background into generation and merging, and recognize its work. |
 | Model grain, user override, and expansion state | Show ChatGPT's coarse/fine proposal, let the user override it, and show where further expansion or child review is needed. |
 | Estimated completion time and assumptions | Show ChatGPT's estimate for each action separately from measured execution time. |
 | Parent, order, and child actions | Add, move, reorder, or remove actions at any depth; review removal of completed work. |
@@ -86,13 +88,15 @@ Every working view should show the current root goal, selected action path, docu
 
 | Field or control | Purpose |
 | --- | --- |
-| OpenAI API key entry | Accept a key in browser-page memory only; never save it in the JSON document, browser storage, or a server session. |
+| OpenAI API key entry | Provide one top-level control to save a key in an HTTP-only, same-site browser cookie. Never save it in the JSON document or on the server. |
 | Configured state and validation error | Show whether generation can be attempted without displaying the key. |
-| Replace and clear key | Change or discard the in-memory key. Reopening the page requires re-entry. |
+| Replace and clear key | Replace the browser cookie with a new key or delete it. Reopening the page retains a saved key until it expires or is cleared. |
 
-The key is sent only with an explicit generation request through the stateless server route. The route neither creates nor reads a session or cookie and does not retain or log the key, prompt, or response. The browser never exports the key.
+The browser sends the key to the app's key route when saving it and sends its HTTP-only cookie to app API routes. The generation route reads that cookie for each independent request. The server maintains no account or session and does not retain or log the key, prompt, or response. The browser never exports the key.
 
 ## 9. Agent
+
+The prototype provides an Agent view tab with the action tree on the left and agent controls and conversation on the right. Selecting an action in the tree sets the branch the agent will update. The right panel includes a branch selector, instruction field, model choice, reviewable operations, questions, and an Apply button. Agent conversation entries are included in the downloaded document's history. The first implementation proposes child creation and changes to action text, context, grain, progress, estimates, and prerequisites; the rest of the controls below remain design requirements.
 
 | Field or control | Purpose |
 | --- | --- |

@@ -4,6 +4,8 @@ This is a reviewable example for the [stateless local-document decision](adr/000
 
 ## Data inventory
 
+The [action field inventory](ACTION_FIELD_INVENTORY.md) maps each activity to the fields it creates or changes and defines the action structure fields.
+
 | Data | Example fields | Owner and purpose |
 | --- | --- | --- |
 | Goal | Text and constraints | User input that anchors the root action. |
@@ -14,12 +16,12 @@ This is a reviewable example for the [stateless local-document decision](adr/000
 | Estimates | Minutes, assumptions, source | ChatGPT's approximate completion time for every action. Parent estimates may reflect parallel work and are not automatically the sum of child estimates. |
 | Progress and history | Status, result event, actor, time, last visited action | Record user or agent work in the local JSON document. Model output never marks work complete. |
 | Correction preview | Current and proposed action text, provisional children, affected dependencies and readiness | Compare a proposed correction without changing the current document. |
-| API key and generation request | User key, goal, selected branch, relevant context, response template | Present only in browser memory and the transient request. Never exported with the document. |
+| API key and generation request | User key, goal, selected branch, relevant context, response template | The key is saved in an HTTP-only browser cookie and read by the generation route. The goal and context are transient request data. Neither is exported with the document. |
 | Generation response | Proposed actions, estimates, decisions, possible errors and blockers, parallel candidates, assumptions | Parse and review before changing the local document. |
 
 ## Response template pattern
 
-Every trunk or expansion request supplies the goal, constraints, selected action, relevant ancestors and siblings, and the [generation response schema](../schemas/generation-response.schema.json). The instruction to ChatGPT is:
+Every trunk or expansion request supplies the goal, goal context, selected action context, context from each ancestor, relevant sibling structure, and the [generation response schema](../schemas/generation-response.schema.json). Goal context applies throughout the tree; more specific action context guides its branch. The instruction to ChatGPT is:
 
 > Return one JSON object matching schema version 1.0. Do not add Markdown or prose around the JSON. Propose action text, coarse/fine grain, time in whole minutes with assumptions, explicit dependencies, user decisions, possible errors or blockers, and candidates for parallel work. Use empty arrays where none apply. Do not mark work complete or silently choose a user decision.
 

@@ -1,6 +1,6 @@
 # adr 0001: stateless service and local documents
 
-Status: accepted
+Status: accepted; API-key handling amended by [ADR 0002](0002-browser-held-api-key-cookie.md)
 Date: 2026-12-08
 
 ## Context
