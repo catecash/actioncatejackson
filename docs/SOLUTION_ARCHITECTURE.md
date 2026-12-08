@@ -6,7 +6,7 @@ Status: design decisions for the first version. See the [requirements](../README
 
 ## Decisions
 
-Build `actioncatejackson` as one TypeScript application using React and Next.js on Node.js. Keep the interactive action document in browser memory. Use a transient Next.js server route only to relay a user-requested generation call to OpenAI. There is **no application account, login, authentication library, database, server-side action store, or server-side user API-key store**. The user supplies an OpenAI API key and goal, downloads a JSON document to keep progress, and imports that file to continue.
+Build `actioncatejackson` as one TypeScript application using React and Next.js on Node.js. Keep the interactive action document in browser memory. Use a stateless Next.js server route only to relay a user-requested generation call to OpenAI. There is **no application account, login, authentication or session library, server-maintained session, session cookie, database, server-side action store, or server-side user API-key store**. The user supplies an OpenAI API key and goal, downloads a JSON document to keep progress, and imports that file to continue.
 
 This avoids database and account infrastructure costs and avoids retaining goals, prompts, and action history on the app server. It does not remove the need to send relevant content to OpenAI when the user requests generation. The app must not log or persist those requests or responses. A ChatGPT subscription is not an app login; generation uses the user's separately supplied API key.
 
@@ -31,9 +31,9 @@ flowchart LR
 - **Export:** Download a versioned JSON file containing the document and its history. The file excludes the API key. Show the filename and export time; warn when changes have not been exported before closing, replacing, or reloading the document.
 - **Import:** Read the selected JSON file in the browser, validate its format and version, show a summary before replacing the current document, and never upload that file to the app server. Preserve stable action IDs and the saved last-visited branch. Invalid or unsupported files leave the current document intact.
 - **CLI:** Read a user-provided JSON path, validate it with the shared domain rules, perform requested local action operations, and write an updated JSON file safely. The CLI does not call an app account or database. When it uses generation, the key comes from the agent's local environment for that invocation and is never written to JSON.
-- **Generation:** The user explicitly enters an OpenAI API key for the current session. The browser sends the key and only the relevant goal/branch context through a server route for an immediate API call. The route holds them only during the request, returns a proposal, and does not retain the key, prompt, response, or document. The user reviews the proposal before it changes the in-memory document. Missing or rejected credentials leave the document unchanged.
+- **Generation:** The user explicitly enters an OpenAI API key for the current browser page. The browser sends the key and only the relevant goal/branch context through a server route for an immediate API call. Each request is self-contained: the route neither creates nor reads a session or session cookie, holds inputs only during that request, returns a proposal, and does not retain the key, prompt, response, or document. The user reviews the proposal before it changes the in-memory document. Missing or rejected credentials leave the document unchanged.
 - **Operational logging:** Do not log request bodies, keys, prompts, response content, or imported/exported documents in the app, reverse proxy, traces, analytics, or error reports. Avoid background queues or request replay that would retain them. Log only non-content operational data needed to run the service.
-- **Key exposure:** The user enters a key in the browser for a session, so client code can access it until cleared or the session ends. Do not embed a shared key in shipped code, add third-party scripts to the key-entry page, or persist the user key. Route API calls through the transient backend; the key never appears in a URL. See [OpenAI's API key safety guidance](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety).
+- **Key exposure:** The user enters a key in the browser page, so client code can access it until cleared or the page closes. Do not embed a shared key in shipped code, add third-party scripts to the key-entry page, or persist the user key. Route API calls through the stateless backend; the key never appears in a URL. See [OpenAI's API key safety guidance](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety).
 
 The browser and CLI use the same plain TypeScript domain modules for tree operations, dependency cycles, ready-action calculation, conditional paths, correction previews, and JSON validation. The browser document and an exported file are two versions of the same user-controlled work; external edits become visible only after an explicit import.
 
@@ -50,7 +50,7 @@ These are user-facing places, not final routes or layouts. See [screen fields](S
 | Execution view | Show ready actions, required sequence, parallel groups, and reasons for waiting. | R7–R8 |
 | Decisions, errors, and blockers | Answer questions, select paths, inspect errors, and record recovery or stop conditions. | R9–R11 |
 | Analytics dashboard | Calculate completion counts, depth, and timing from the currently open document only. | R14 |
-| Configuration | Enter or clear the current-session OpenAI API key and inspect generation errors without displaying the key. | R15 |
+| Configuration | Enter or clear the current-page OpenAI API key and inspect generation errors without displaying the key. | R15 |
 | Agent | Instruct an agent against the current document, review proposed changes, and keep its action history in the exportable document. | R13, R16 |
 
 Export and import controls must remain reachable from the working views. There is no sign-in screen or server-saved list of user documents. The start screen may show a file picker, but it cannot list documents from a server.
@@ -63,14 +63,14 @@ Analytics use only the open/imported document. Count completed root actions and 
 
 ## Deployment and data handling
 
-Package the Next.js application as a container. Do not provision a database, persistent server volume, account service, or server-held OpenAI credential. The server route must handle generation requests in memory, disable content logging, and avoid writing temporary files. Uploaded JSON is read by the browser and is not sent to the route. Exported JSON is created in the browser and downloaded locally. The user must re-enter the API key in a new session; the key is never included in an export.
+Package the Next.js application as a container. Do not provision a database, persistent server volume, account service, session store, session signing secret, or server-held OpenAI credential. The server route handles each generation request independently in memory, sets no session cookie, disables content logging, and avoids writing temporary files. Uploaded JSON is read by the browser and is not sent to the route. Exported JSON is created in the browser and downloaded locally. The user must re-enter the API key after reopening the page; the key is never included in an export.
 
 ## Remaining design work
 
 - Define the versioned JSON schema, migration policy for older files, and safe-write behavior for the CLI.
 - Define the exact local CLI commands and how an agent receives the path and API key for a single invocation.
 - Define generation prompts, model selection, usage limits, and proposal review.
-- Add executable tests for import/export round trips, key exclusion, no server retention, dependency order, decisions, correction preview, and error recovery.
+- Add executable tests for import/export round trips, key exclusion, stateless requests with no session cookie, no server retention, dependency order, decisions, correction preview, and error recovery.
 
 ## References
 

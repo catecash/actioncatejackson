@@ -2,7 +2,7 @@
 
 Status: proposed controls for the [local-file architecture](SOLUTION_ARCHITECTURE.md). An action is the goal or a descendant in its tree. The current document exists in browser memory until the user downloads JSON; importing that file restores it. None of these screens requires an account.
 
-Every working view should show the current root goal, selected action path, document change state, and a visible **Download JSON** control. A change is retained across sessions only when the user exports and keeps the file. The app warns before discarding unexported changes.
+Every working view should show the current root goal, selected action path, document change state, and a visible **Download JSON** control. A change survives closing the browser page only when the user exports and keeps the file. The app warns before discarding unexported changes.
 
 ## 1. Start or import
 
@@ -27,7 +27,7 @@ Every working view should show the current root goal, selected action path, docu
 | Decision question, choices, owner, and affected actions | Capture user choices that select conditional paths. |
 | Error point, validation check, recovery, and stop condition | Record expected failures and what allows progress to resume. |
 | Correct action text and simulate | Preview a proposed text correction, affected subtree, and readiness changes without changing the current document. Compare and then apply or discard. |
-| Generate subactions and review | Request a transient proposal using the current-session API key; accept selected changes into memory only after review. |
+| Generate subactions and review | Request a transient proposal using the current-page API key; accept selected changes into memory only after review. |
 | Download JSON | Export the complete current document, excluding the API key. |
 
 ## 3. Action workspace
@@ -85,11 +85,11 @@ Every working view should show the current root goal, selected action path, docu
 
 | Field or control | Purpose |
 | --- | --- |
-| OpenAI API key entry | Accept a key for this session only; never save it in the JSON document or browser storage. |
+| OpenAI API key entry | Accept a key in browser-page memory only; never save it in the JSON document, browser storage, or a server session. |
 | Configured state and validation error | Show whether generation can be attempted without displaying the key. |
-| Replace and clear key | Change or discard the in-memory key. A new session requires re-entry. |
+| Replace and clear key | Change or discard the in-memory key. Reopening the page requires re-entry. |
 
-The key is sent only with an explicit generation request through the transient server route. The route does not retain or log it, the prompt, or the response. The browser never exports the key.
+The key is sent only with an explicit generation request through the stateless server route. The route neither creates nor reads a session or cookie and does not retain or log the key, prompt, or response. The browser never exports the key.
 
 ## 9. Agent
 
