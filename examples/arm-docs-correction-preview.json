@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "example": true,
+  "documentId": "arm-docs-example",
+  "state": "preview_only",
+  "targetActionId": "A1.1.2",
+  "current": {
+    "text": "Write the macOS quickstart.",
+    "effectiveGrain": "fine",
+    "childActionIds": [],
+    "dependentActionIds": ["A1.2"]
+  },
+  "proposed": {
+    "text": "Write quickstarts for macOS and Linux.",
+    "effectiveGrain": "coarse",
+    "children": [
+      { "provisionalId": "preview-macos", "text": "Write the macOS quickstart.", "grain": "fine", "estimatedMinutes": 60 },
+      { "provisionalId": "preview-linux", "text": "Write the Linux quickstart.", "grain": "fine", "estimatedMinutes": 75 }
+    ]
+  },
+  "comparison": {
+    "changedActionIds": ["A1.1.2"],
+    "addedProvisionalIds": ["preview-macos", "preview-linux"],
+    "affectedDependentActionIds": ["A1.2"],
+    "readinessChange": "A1.2 waits until both quickstarts and the overview are complete.",
+    "unchangedActionIds": ["A2.1.1", "A2.2", "A3"]
+  },
+  "discardResult": "The current document remains byte-for-byte unchanged.",
+  "applyResult": "Keep A1.1.2's ID, save the corrected text and reviewed children, record a revision, and recalculate affected dependencies and readiness."
+}

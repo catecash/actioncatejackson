@@ -1,0 +1,489 @@
+{
+  "schemaVersion": "1.0",
+  "example": true,
+  "documentId": "arm-docs-example",
+  "goal": "Publish a usable public documentation site for Action Relationship Management (ARM).",
+  "constraints": [
+    "Include an overview and macOS quickstart",
+    "Check links and accessibility",
+    "Choose one public hosting route"
+  ],
+  "actions": [
+    {
+      "id": "A0",
+      "parentId": null,
+      "order": 0,
+      "text": "Publish a usable public documentation site for Action Relationship Management (ARM).",
+      "modelProposedGrain": "coarse",
+      "userGrainOverride": null,
+      "effectiveGrain": "coarse",
+      "estimate": {
+        "minutes": 540,
+        "assumptions": "One contributor; content and site setup overlap where dependencies permit.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A1",
+      "parentId": "A0",
+      "order": 1,
+      "text": "Prepare documentation.",
+      "modelProposedGrain": "coarse",
+      "userGrainOverride": null,
+      "effectiveGrain": "coarse",
+      "estimate": {
+        "minutes": 180,
+        "assumptions": "Overview, quickstart, and one review pass.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A2",
+      "parentId": "A0",
+      "order": 2,
+      "text": "Prepare the site.",
+      "modelProposedGrain": "coarse",
+      "userGrainOverride": null,
+      "effectiveGrain": "coarse",
+      "estimate": {
+        "minutes": 240,
+        "assumptions": "Static site and one hosting route.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A3",
+      "parentId": "A0",
+      "order": 3,
+      "text": "Validate and release the site.",
+      "modelProposedGrain": "coarse",
+      "userGrainOverride": null,
+      "effectiveGrain": "coarse",
+      "estimate": {
+        "minutes": 180,
+        "assumptions": "One validation pass and one release attempt.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A1.1",
+      "parentId": "A1",
+      "order": 1,
+      "text": "Author reader content.",
+      "modelProposedGrain": "coarse",
+      "userGrainOverride": null,
+      "effectiveGrain": "coarse",
+      "estimate": {
+        "minutes": 120,
+        "assumptions": "Two short documents.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A1.2",
+      "parentId": "A1",
+      "order": 2,
+      "text": "Review the overview and quickstart.",
+      "modelProposedGrain": "coarse",
+      "userGrainOverride": "fine",
+      "effectiveGrain": "fine",
+      "estimate": {
+        "minutes": 60,
+        "assumptions": "One review pass; the user may classify this as fine-grained.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [
+        "A1.1.1",
+        "A1.1.2"
+      ],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A1.1.1",
+      "parentId": "A1.1",
+      "order": 1,
+      "text": "Write the overview.",
+      "modelProposedGrain": "fine",
+      "userGrainOverride": null,
+      "effectiveGrain": "fine",
+      "estimate": {
+        "minutes": 60,
+        "assumptions": "One concise overview.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "done"
+    },
+    {
+      "id": "A1.1.2",
+      "parentId": "A1.1",
+      "order": 2,
+      "text": "Write the macOS quickstart.",
+      "modelProposedGrain": "fine",
+      "userGrainOverride": null,
+      "effectiveGrain": "fine",
+      "estimate": {
+        "minutes": 60,
+        "assumptions": "One supported macOS setup path.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A2.1",
+      "parentId": "A2",
+      "order": 1,
+      "text": "Build the static site.",
+      "modelProposedGrain": "coarse",
+      "userGrainOverride": null,
+      "effectiveGrain": "coarse",
+      "estimate": {
+        "minutes": 180,
+        "assumptions": "Use an existing site framework.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A2.2",
+      "parentId": "A2",
+      "order": 2,
+      "text": "Configure hosting.",
+      "modelProposedGrain": "coarse",
+      "userGrainOverride": null,
+      "effectiveGrain": "coarse",
+      "estimate": {
+        "minutes": 120,
+        "assumptions": "One hosting route and available access.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A2.1.1",
+      "parentId": "A2.1",
+      "order": 1,
+      "text": "Create the site skeleton.",
+      "modelProposedGrain": "fine",
+      "userGrainOverride": null,
+      "effectiveGrain": "fine",
+      "estimate": {
+        "minutes": 60,
+        "assumptions": "Basic navigation and page layout.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A2.1.2",
+      "parentId": "A2.1",
+      "order": 2,
+      "text": "Integrate the reviewed content.",
+      "modelProposedGrain": "fine",
+      "userGrainOverride": null,
+      "effectiveGrain": "fine",
+      "estimate": {
+        "minutes": 120,
+        "assumptions": "Content fits the site layout.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [
+        "A1.2",
+        "A2.1.1"
+      ],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A2.2.1",
+      "parentId": "A2.2",
+      "order": 1,
+      "text": "Obtain access to the chosen host.",
+      "modelProposedGrain": "fine",
+      "userGrainOverride": null,
+      "effectiveGrain": "fine",
+      "estimate": {
+        "minutes": 30,
+        "assumptions": "An administrator can grant access promptly.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [],
+      "waitsForDecisionIds": [
+        "D1"
+      ],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A2.2.2",
+      "parentId": "A2.2",
+      "order": 2,
+      "text": "Configure GitHub Pages.",
+      "modelProposedGrain": "fine",
+      "userGrainOverride": null,
+      "effectiveGrain": "fine",
+      "estimate": {
+        "minutes": 90,
+        "assumptions": "Repository settings permit Pages.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [
+        "A2.2.1"
+      ],
+      "waitsForDecisionIds": [],
+      "condition": {
+        "decisionId": "D1",
+        "optionId": "pages"
+      },
+      "progress": "not_started"
+    },
+    {
+      "id": "A2.2.3",
+      "parentId": "A2.2",
+      "order": 3,
+      "text": "Configure the managed host.",
+      "modelProposedGrain": "fine",
+      "userGrainOverride": null,
+      "effectiveGrain": "fine",
+      "estimate": {
+        "minutes": 90,
+        "assumptions": "The managed host is already available.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [
+        "A2.2.1"
+      ],
+      "waitsForDecisionIds": [],
+      "condition": {
+        "decisionId": "D1",
+        "optionId": "managed"
+      },
+      "progress": "not_started"
+    },
+    {
+      "id": "A3.1",
+      "parentId": "A3",
+      "order": 1,
+      "text": "Validate the release candidate.",
+      "modelProposedGrain": "coarse",
+      "userGrainOverride": null,
+      "effectiveGrain": "coarse",
+      "estimate": {
+        "minutes": 90,
+        "assumptions": "Link and accessibility checks can overlap.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A3.2",
+      "parentId": "A3",
+      "order": 2,
+      "text": "Publish the site publicly.",
+      "modelProposedGrain": "fine",
+      "userGrainOverride": null,
+      "effectiveGrain": "fine",
+      "estimate": {
+        "minutes": 60,
+        "assumptions": "Hosting is configured and checks pass.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [
+        "A3.1.1",
+        "A3.1.2"
+      ],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A3.3",
+      "parentId": "A3",
+      "order": 3,
+      "text": "Check the published URL.",
+      "modelProposedGrain": "fine",
+      "userGrainOverride": null,
+      "effectiveGrain": "fine",
+      "estimate": {
+        "minutes": 30,
+        "assumptions": "The URL is available immediately after publication.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [
+        "A3.2"
+      ],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A3.1.1",
+      "parentId": "A3.1",
+      "order": 1,
+      "text": "Check all links on the candidate site.",
+      "modelProposedGrain": "fine",
+      "userGrainOverride": null,
+      "effectiveGrain": "fine",
+      "estimate": {
+        "minutes": 45,
+        "assumptions": "Use an automated link checker and review failures.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [
+        "A2.1.2",
+        "A2.2"
+      ],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    },
+    {
+      "id": "A3.1.2",
+      "parentId": "A3.1",
+      "order": 2,
+      "text": "Run the accessibility check.",
+      "modelProposedGrain": "fine",
+      "userGrainOverride": null,
+      "effectiveGrain": "fine",
+      "estimate": {
+        "minutes": 45,
+        "assumptions": "Use an automated check and review results.",
+        "source": "chatgpt"
+      },
+      "dependsOn": [
+        "A2.1.2",
+        "A2.2"
+      ],
+      "waitsForDecisionIds": [],
+      "condition": null,
+      "progress": "not_started"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "Where should the public documentation site be hosted?",
+      "owner": "user",
+      "options": [
+        {
+          "id": "pages",
+          "text": "GitHub Pages",
+          "actionIds": [
+            "A2.2.2"
+          ]
+        },
+        {
+          "id": "managed",
+          "text": "Managed host",
+          "actionIds": [
+            "A2.2.3"
+          ]
+        }
+      ],
+      "selectedOptionId": null,
+      "status": "open"
+    }
+  ],
+  "issues": [
+    {
+      "id": "B1",
+      "type": "blocker",
+      "actionId": "A2.2.1",
+      "description": "The chosen host may require access that the contributor lacks.",
+      "resolution": "An administrator grants access and the permission is verified.",
+      "status": "potential"
+    },
+    {
+      "id": "E1",
+      "type": "error",
+      "actionId": "A3.1.1",
+      "description": "A link check may report a 404.",
+      "resolution": "Correct the URL or base path and rerun the check.",
+      "status": "potential"
+    }
+  ],
+  "parallelCandidates": [
+    {
+      "actionIds": [
+        "A1.1.1",
+        "A1.1.2",
+        "A2.1.1"
+      ],
+      "reason": "These fine-grained actions have no prerequisite edges between them."
+    },
+    {
+      "actionIds": [
+        "A3.1.1",
+        "A3.1.2"
+      ],
+      "reason": "These checks share prerequisites and can run together once ready."
+    }
+  ],
+  "history": [
+    {
+      "id": "H1",
+      "type": "document_created",
+      "actor": "example_user",
+      "at": "2026-12-08T18:00:00Z",
+      "actionId": "A0",
+      "detail": "Started the sample goal."
+    },
+    {
+      "id": "H2",
+      "type": "grain_overridden",
+      "actor": "example_user",
+      "at": "2026-12-08T18:05:00Z",
+      "actionId": "A1.2",
+      "detail": "Changed the model proposal from coarse to fine; one review pass is sufficient."
+    },
+    {
+      "id": "H3",
+      "type": "action_completed",
+      "actor": "example_user",
+      "at": "2026-12-08T19:05:00Z",
+      "actionId": "A1.1.1",
+      "detail": "Overview draft completed."
+    }
+  ],
+  "lastVisitedActionId": "A1.2"
+}

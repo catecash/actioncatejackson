@@ -1,0 +1,88 @@
+{
+  "goal": "Publish a usable public documentation site for Action Relationship Management (ARM).",
+  "constraints": ["Include an overview and macOS quickstart", "Check links and accessibility", "Choose one public hosting route"],
+  "responses": [
+    {
+      "schemaVersion": "1.0", "requestKind": "trunk", "targetActionId": "A0",
+      "targetEstimate": { "minutes": 540, "assumptions": "One contributor; content and site setup overlap where dependencies permit." },
+      "actions": [
+        { "id": "A1", "parentId": "A0", "text": "Prepare documentation.", "proposedGrain": "coarse", "estimate": { "minutes": 180, "assumptions": "Overview, quickstart, and one review pass." }, "dependsOn": [] },
+        { "id": "A2", "parentId": "A0", "text": "Prepare the site.", "proposedGrain": "coarse", "estimate": { "minutes": 240, "assumptions": "Static site and one hosting route." }, "dependsOn": [] },
+        { "id": "A3", "parentId": "A0", "text": "Validate and release the site.", "proposedGrain": "coarse", "estimate": { "minutes": 180, "assumptions": "One validation pass and one release attempt." }, "dependsOn": [] }
+      ],
+      "decisions": [], "issues": [], "parallelCandidates": [], "assumptions": ["The site can be published publicly."]
+    },
+    {
+      "schemaVersion": "1.0", "requestKind": "expand", "targetActionId": "A1",
+      "targetEstimate": { "minutes": 180, "assumptions": "Writing and review are done by one contributor." },
+      "actions": [
+        { "id": "A1.1", "parentId": "A1", "text": "Author reader content.", "proposedGrain": "coarse", "estimate": { "minutes": 120, "assumptions": "Two short documents." }, "dependsOn": [] },
+        { "id": "A1.2", "parentId": "A1", "text": "Review the overview and quickstart.", "proposedGrain": "coarse", "estimate": { "minutes": 60, "assumptions": "One review pass; the user may classify this as fine-grained." }, "dependsOn": ["A1.1.1", "A1.1.2"] }
+      ],
+      "decisions": [], "issues": [], "parallelCandidates": [], "assumptions": ["The overview and quickstart both require review."]
+    },
+    {
+      "schemaVersion": "1.0", "requestKind": "expand", "targetActionId": "A1.1",
+      "targetEstimate": { "minutes": 120, "assumptions": "The two drafts can be written independently." },
+      "actions": [
+        { "id": "A1.1.1", "parentId": "A1.1", "text": "Write the overview.", "proposedGrain": "fine", "estimate": { "minutes": 60, "assumptions": "One concise overview." }, "dependsOn": [] },
+        { "id": "A1.1.2", "parentId": "A1.1", "text": "Write the macOS quickstart.", "proposedGrain": "fine", "estimate": { "minutes": 60, "assumptions": "One supported macOS setup path." }, "dependsOn": [] }
+      ],
+      "decisions": [], "issues": [],
+      "parallelCandidates": [{ "actionIds": ["A1.1.1", "A1.1.2"], "reason": "Neither draft depends on the other." }],
+      "assumptions": ["Both drafts have the required product facts."]
+    },
+    {
+      "schemaVersion": "1.0", "requestKind": "expand", "targetActionId": "A2",
+      "targetEstimate": { "minutes": 240, "assumptions": "Site building and hosting setup may overlap." },
+      "actions": [
+        { "id": "A2.1", "parentId": "A2", "text": "Build the static site.", "proposedGrain": "coarse", "estimate": { "minutes": 180, "assumptions": "Use an existing site framework." }, "dependsOn": [] },
+        { "id": "A2.2", "parentId": "A2", "text": "Configure hosting.", "proposedGrain": "coarse", "estimate": { "minutes": 120, "assumptions": "One hosting route and available access." }, "dependsOn": [] }
+      ],
+      "decisions": [], "issues": [], "parallelCandidates": [], "assumptions": ["The site will be static."]
+    },
+    {
+      "schemaVersion": "1.0", "requestKind": "expand", "targetActionId": "A2.1",
+      "targetEstimate": { "minutes": 180, "assumptions": "Reviewed content is available before integration." },
+      "actions": [
+        { "id": "A2.1.1", "parentId": "A2.1", "text": "Create the site skeleton.", "proposedGrain": "fine", "estimate": { "minutes": 60, "assumptions": "Basic navigation and page layout." }, "dependsOn": [] },
+        { "id": "A2.1.2", "parentId": "A2.1", "text": "Integrate the reviewed content.", "proposedGrain": "fine", "estimate": { "minutes": 120, "assumptions": "Content fits the site layout." }, "dependsOn": ["A1.2", "A2.1.1"] }
+      ],
+      "decisions": [], "issues": [], "parallelCandidates": [], "assumptions": ["The content review can finish before integration."]
+    },
+    {
+      "schemaVersion": "1.0", "requestKind": "expand", "targetActionId": "A2.2",
+      "targetEstimate": { "minutes": 120, "assumptions": "Only the selected host is configured." },
+      "actions": [
+        { "id": "A2.2.1", "parentId": "A2.2", "text": "Obtain access to the chosen host.", "proposedGrain": "fine", "estimate": { "minutes": 30, "assumptions": "An administrator can grant access promptly." }, "dependsOn": [], "waitsForDecisionIds": ["D1"] },
+        { "id": "A2.2.2", "parentId": "A2.2", "text": "Configure GitHub Pages.", "proposedGrain": "fine", "estimate": { "minutes": 90, "assumptions": "Repository settings permit Pages." }, "dependsOn": ["A2.2.1"], "condition": { "decisionId": "D1", "optionId": "pages" } },
+        { "id": "A2.2.3", "parentId": "A2.2", "text": "Configure the managed host.", "proposedGrain": "fine", "estimate": { "minutes": 90, "assumptions": "The managed host is already available." }, "dependsOn": ["A2.2.1"], "condition": { "decisionId": "D1", "optionId": "managed" } }
+      ],
+      "decisions": [{ "id": "D1", "question": "Where should the public documentation site be hosted?", "owner": "user", "options": [{ "id": "pages", "text": "GitHub Pages", "actionIds": ["A2.2.2"] }, { "id": "managed", "text": "Managed host", "actionIds": ["A2.2.3"] }] }],
+      "issues": [{ "id": "B1", "type": "blocker", "actionId": "A2.2.1", "description": "The chosen host may require access that the contributor lacks.", "resolution": "An administrator grants access and the permission is verified." }],
+      "parallelCandidates": [], "assumptions": ["The user will select exactly one host."]
+    },
+    {
+      "schemaVersion": "1.0", "requestKind": "expand", "targetActionId": "A3",
+      "targetEstimate": { "minutes": 180, "assumptions": "One release candidate passes after at most one correction." },
+      "actions": [
+        { "id": "A3.1", "parentId": "A3", "text": "Validate the release candidate.", "proposedGrain": "coarse", "estimate": { "minutes": 90, "assumptions": "Link and accessibility checks can overlap." }, "dependsOn": [] },
+        { "id": "A3.2", "parentId": "A3", "text": "Publish the site publicly.", "proposedGrain": "fine", "estimate": { "minutes": 60, "assumptions": "Hosting is configured and checks pass." }, "dependsOn": ["A3.1.1", "A3.1.2"] },
+        { "id": "A3.3", "parentId": "A3", "text": "Check the published URL.", "proposedGrain": "fine", "estimate": { "minutes": 30, "assumptions": "The URL is available immediately after publication." }, "dependsOn": ["A3.2"] }
+      ],
+      "decisions": [], "issues": [], "parallelCandidates": [], "assumptions": ["The release candidate is a static site."]
+    },
+    {
+      "schemaVersion": "1.0", "requestKind": "expand", "targetActionId": "A3.1",
+      "targetEstimate": { "minutes": 90, "assumptions": "Checks can run at the same time." },
+      "actions": [
+        { "id": "A3.1.1", "parentId": "A3.1", "text": "Check all links on the candidate site.", "proposedGrain": "fine", "estimate": { "minutes": 45, "assumptions": "Use an automated link checker and review failures." }, "dependsOn": ["A2.1.2", "A2.2"] },
+        { "id": "A3.1.2", "parentId": "A3.1", "text": "Run the accessibility check.", "proposedGrain": "fine", "estimate": { "minutes": 45, "assumptions": "Use an automated check and review results." }, "dependsOn": ["A2.1.2", "A2.2"] }
+      ],
+      "decisions": [],
+      "issues": [{ "id": "E1", "type": "error", "actionId": "A3.1.1", "description": "A link check may report a 404.", "resolution": "Correct the URL or base path and rerun the check." }],
+      "parallelCandidates": [{ "actionIds": ["A3.1.1", "A3.1.2"], "reason": "The checks share prerequisites but do not depend on each other." }],
+      "assumptions": ["A candidate site is reachable after integration and hosting configuration."]
+    }
+  ]
+}

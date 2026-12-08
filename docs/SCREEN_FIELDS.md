@@ -21,13 +21,14 @@ Every working view should show the current root goal, selected action path, docu
 | Root goal, title, and context | Keep the requested outcome and constraints visible during decomposition. |
 | Selected action path and tree | Edit a branch while seeing ancestors and siblings. |
 | Action text, description, result, and completion check | Define what the action means and how its work is recognized. |
-| Grain and expansion state | Distinguish coarse-grained actions from fine-grained actions and show where further expansion is needed. |
+| Model grain, user override, and expansion state | Show ChatGPT's coarse/fine proposal, let the user override it, and show where further expansion or child review is needed. |
+| Estimated completion time and assumptions | Show ChatGPT's estimate for each action separately from measured execution time. |
 | Parent, order, and child actions | Add, move, reorder, or remove actions at any depth; review removal of completed work. |
 | Prerequisites and dependency uncertainty | Record order across branches and flag cycles or unresolved links. |
 | Decision question, choices, owner, and affected actions | Capture user choices that select conditional paths. |
 | Error point, validation check, recovery, and stop condition | Record expected failures and what allows progress to resume. |
 | Correct action text and simulate | Preview a proposed text correction, affected subtree, and readiness changes without changing the current document. Compare and then apply or discard. |
-| Generate subactions and review | Request a transient proposal using the current-page API key; accept selected changes into memory only after review. |
+| Generate actions or subactions and review | Request structured JSON through the transient route, validate the response template and references, then accept selected changes into memory only after review. |
 | Download JSON | Export the complete current document, excluding the API key. |
 
 ## 3. Action workspace
