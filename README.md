@@ -2,6 +2,8 @@
 
 Requirements for an app that helps a person turn a goal into a complete, navigable set of steps. The initial stack decision is in the [solution architecture](docs/SOLUTION_ARCHITECTURE.md); detailed product and technical design will follow.
 
+The [acceptance criteria](docs/ACCEPTANCE_CRITERIA.md) provide a sample action tree and expected behavior for dependencies, decisions, text corrections, errors, blockers, and completion.
+
 The saved item is a **task**: it holds the goal, its steps and substeps, decisions, dependencies, and progress.
 
 ## The problem
